@@ -267,6 +267,10 @@ def microsoft365(env_config):
             session_status = session["status"]
 
             if not session_status == "Running":
+                if "endTime" not in session:
+                    tz = pytz.timezone(env_config["timezone"])
+                    session["endTime"] = datetime.now(tz).strftime("%Y-%m-%dT%H:%M:%S%z")
+
                 creation_time = convert_to_datetime(session["creationTime"])
                 end_time = convert_to_datetime(session["endTime"])
                 end_time_unix = int(time.mktime(end_time.timetuple()))
