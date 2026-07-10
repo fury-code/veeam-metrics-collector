@@ -129,6 +129,10 @@ def backup_replication(env_config):
                 # Others status
                 job_status = 1
 
+            if "endTime" not in session:
+                tz = pytz.timezone(env_config["timezone"])
+                session["endTime"] = datetime.now(tz).strftime("%Y-%m-%dT%H:%M:%S%z")
+
             session_job_result_message = session["result"]["message"]
             session_creation_time = convert_to_datetime(session["creationTime"])
             session_end_time = convert_to_datetime(session["endTime"])

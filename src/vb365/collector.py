@@ -18,24 +18,11 @@ def microsoft365(env_config):
     """
 
     def convert_to_datetime(timestamp_str):
-        timestamp_str = timestamp_str[:-4] + timestamp_str[-1]
         if timestamp_str is None:
             timezone = env_config["timezone"]
             timezone = pytz.timezone(timezone)
-            now = datetime.now(timezone)
-            timestamp_str = now.strftime("%Y-%m-%dT%H:%M:%S.%fZ")
-        try:
-            return datetime.strptime(timestamp_str, "%Y-%m-%dT%H:%M:%S.%fZ")
-        except ValueError:
-            try:
-                return datetime.strptime(timestamp_str, "%Y-%m-%dT%H:%M:%SZ")
-            except ValueError:
-                try:
-                    # Handle the specific case with an extra period before 'Z'
-                    return datetime.strptime(timestamp_str, "%Y-%m-%dT%H:%M:%S.Z")
-                except ValueError:
-                    # Handle the specific case with a timezone offset
-                    return dateutil.parser.isoparse(timestamp_str)
+            timestamp_str = datetime.now(timezone).strftime("%Y-%m-%dT%H:%M:%S.%fZ")
+        return dateutil.parser.isoparse(timestamp_str)
 
     vb365_base_url = f"https://{env_config['vb365_rest_server']}:{env_config['vb365_rest_port']}/{env_config['vb365_version']}"
 
@@ -267,6 +254,10 @@ def microsoft365(env_config):
             session_status = session["status"]
 
             if not session_status == "Running":
+                if "endTime" not in session:
+                    tz = pytz.timezone(env_config["timezone"])
+                    session["endTime"] = datetime.now(tz).strftime("%Y-%m-%dT%H:%M:%S%z")
+
                 creation_time = convert_to_datetime(session["creationTime"])
                 end_time = convert_to_datetime(session["endTime"])
                 end_time_unix = int(time.mktime(end_time.timetuple()))
